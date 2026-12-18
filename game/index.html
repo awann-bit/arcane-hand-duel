@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arcane Hand — Duel of Suits</title>
+<style>
+  :root{
+    --gold:#e8c476; --gold2:#b98a3e; --ink:#f3ead8; --muted:#b9aed6;
+    --panel:rgba(24,18,48,.72); --panel2:rgba(38,28,72,.78);
+    --red:#e0455a; --black:#23203a; --good:#57d99a; --bad:#ff6b7a; --shield:#6ec3ff;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:#14102b}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink); min-height:100vh; overflow-x:hidden;
+    background:
+      radial-gradient(1100px 600px at 50% -10%, #4b2e83 0%, transparent 60%),
+      radial-gradient(800px 500px at 85% 110%, #173a6b 0%, transparent 55%),
+      radial-gradient(700px 500px at 8% 100%, #5b1f4d 0%, transparent 55%),
+      linear-gradient(180deg,#14102b 0%,#1d1540 55%,#120e28 100%);
+  }
+  .stars{position:fixed;inset:0;pointer-events:none;opacity:.55;
+    background-image:
+      radial-gradient(1.5px 1.5px at 12% 22%, #fff8 50%, transparent 51%),
+      radial-gradient(1px 1px at 78% 12%, #fff7 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 34% 64%, #ffe9b08 50%, transparent 51%),
+      radial-gradient(1px 1px at 58% 38%, #fff6 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 90% 55%, #fff7 50%, transparent 51%),
+      radial-gradient(1px 1px at 22% 85%, #fff6 50%, transparent 51%),
+      radial-gradient(1px 1px at 66% 82%, #ffe9b07 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 45% 8%, #fff8 50%, transparent 51%);}
+  .wrap{max-width:1120px;margin:0 auto;padding:8px 14px 10px;position:relative}
+  header.top{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:2px 2px 8px}
+  .brand{display:flex;align-items:baseline;gap:10px;min-width:0}
+  .brand h1{font-family:Georgia,"Times New Roman",serif;font-size:26px;margin:0;letter-spacing:.5px;
+    background:linear-gradient(180deg,#ffe9b0,#e8c476 55%,#b98a3e);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+  .brand .sub{color:var(--muted);font-size:13px;letter-spacing:2.5px;text-transform:uppercase;white-space:nowrap}
+  .topbtns{display:flex;gap:8px;align-items:center}
+  .chip{background:var(--panel);border:1px solid #ffffff2b;border-radius:999px;padding:5px 12px;font-size:13px;color:var(--ink);white-space:nowrap}
+  .chip b{color:var(--gold)}
+  button{font-family:inherit;cursor:pointer}
+  .iconbtn{background:var(--panel);border:1px solid #ffffff2b;color:var(--ink);border-radius:999px;padding:6px 14px;font-size:13px}
+  .iconbtn:hover{border-color:var(--gold)}
+  .panel{background:var(--panel);border:1px solid #ffffff22;border-radius:16px;padding:8px 14px;backdrop-filter:blur(4px);
+    box-shadow:0 10px 30px #00000055, inset 0 1px 0 #ffffff14}
+  .fighter{display:flex;align-items:center;gap:14px}
+  .avatar{width:48px;height:48px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;font-size:27px;
+    background:radial-gradient(circle at 35% 30%,#6d4fc2,#2c1e5e 70%);border:2px solid var(--gold2);box-shadow:0 0 18px #7a5cff55}
+  .avatar.ai{background:radial-gradient(circle at 35% 30%,#a03a5e,#47162e 70%);box-shadow:0 0 18px #ff5c7a44}
+  .fmeta{flex:1;min-width:0}
+  .fname{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+  .fname .who{font-family:Georgia,serif;font-size:19px;color:#ffe9b0}
+  .fname .tag{font-size:12px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase}
+  .hpbar{position:relative;height:18px;border-radius:999px;background:#0d0a20;border:1px solid #ffffff2e;overflow:hidden;margin-top:5px}
+  .hpfill{position:absolute;inset:0;width:100%;border-radius:999px;transition:width .55s ease;
+    background:linear-gradient(90deg,#2fae72,#57d99a)}
+  .hpfill.low{background:linear-gradient(90deg,#c73e4e,#ff6b7a)}
+  .shieldfill{position:absolute;top:0;bottom:0;left:0;background:repeating-linear-gradient(45deg,#6ec3ffcc 0 8px,#3f8fd2cc 8px 16px);
+    transition:width .55s ease;border-radius:999px}
+  .hptext{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:700;text-shadow:0 1px 3px #000}
+  .stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:7px}
+  .stat{background:#ffffff10;border:1px solid #ffffff1f;border-radius:10px;padding:3px 10px;font-size:13px}
+  .stat b{color:var(--gold)}
+  .gems{letter-spacing:2px;color:#ffd76e;font-size:14px}
+  .gems .off{color:#5a5178}
+  .arena{display:grid;grid-template-columns:1fr 300px;gap:12px;margin:10px 0}
+  .table{position:relative;min-height:192px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+    background:
+      radial-gradient(420px 200px at 50% 55%, #7a5cff33, transparent 70%),
+      var(--panel);overflow:hidden}
+  .table::before{content:"";position:absolute;width:340px;height:340px;border-radius:50%;border:1px solid #e8c47633;
+    box-shadow:0 0 0 22px #e8c4760d,0 0 0 44px #e8c47608;top:50%;left:50%;transform:translate(-50%,-50%)}
+  .turnbanner{position:relative;font-family:Georgia,serif;font-size:17px;color:#ffe9b0;letter-spacing:.4px;text-align:center;min-height:22px}
+  .slots{position:relative;display:flex;align-items:center;gap:26px}
+  .slotwrap{text-align:center}
+  .slotlabel{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-top:6px}
+  .slot{width:88px;height:120px;border-radius:12px;border:2px dashed #ffffff30;display:grid;place-items:center;color:#ffffff40;font-size:30px;background:#00000026}
+  .vs{font-family:Georgia,serif;font-size:24px;color:var(--gold);text-shadow:0 0 14px #e8c47688}
+  .combo{position:relative;font-size:14px;color:var(--muted);min-height:20px;text-align:center}
+  .combo b{color:#ffd76e}
+  .logpanel{display:flex;flex-direction:column;min-height:192px}
+  .logpanel h3{margin:0 0 8px;font-family:Georgia,serif;font-size:15px;color:#ffe9b0;letter-spacing:1px}
+  #log{flex:1;overflow-y:auto;font-size:13px;line-height:1.45;color:#ddd3f5;padding-right:4px;max-height:158px}
+  #log div{padding:2px 0;border-bottom:1px solid #ffffff0d}
+  #log .good{color:var(--good)} #log .bad{color:var(--bad)} #log .sys{color:var(--muted);font-style:italic}
+  .handzone{margin-top:2px}
+  .controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0 2px}
+  .preview{flex:1;min-width:220px;font-size:14px;color:#e9defc;background:#ffffff0d;border:1px solid #ffffff1c;border-radius:12px;padding:8px 12px;min-height:40px;display:flex;align-items:center}
+  .preview b{color:#ffd76e}
+  .bigbtn{border:none;border-radius:12px;padding:12px 22px;font-size:16px;font-weight:700;letter-spacing:.3px;
+    background:linear-gradient(180deg,#ffe9b0,#e8c476 55%,#c99b4a);color:#3a2a08;box-shadow:0 6px 18px #e8c47644}
+  .bigbtn:hover:not(:disabled){filter:brightness(1.07)}
+  .bigbtn:disabled{opacity:.42;cursor:not-allowed;box-shadow:none}
+  .ghostbtn{background:var(--panel2);border:1px solid #ffffff33;color:var(--ink);border-radius:12px;padding:12px 20px;font-size:15px;font-weight:600}
+  .ghostbtn:hover:not(:disabled){border-color:var(--gold)}
+  .ghostbtn:disabled{opacity:.42;cursor:not-allowed}
+  .hand{display:flex;justify-content:center;align-items:flex-end;padding:24px 6px 4px;min-height:164px;overflow-x:auto}
+  .card{position:relative;width:102px;height:138px;flex:0 0 auto;border-radius:13px;border:none;padding:0;text-align:left;
+    background:linear-gradient(160deg,#fffdf4,#f3ead2 70%,#e7dcc0);color:var(--black);
+    box-shadow:0 10px 22px #00000066, inset 0 0 0 1px #00000018;
+    transition:transform .18s ease, box-shadow .18s ease;margin:0 5px}
+  .card.red{color:#c2263e}
+  .card .corner{position:absolute;top:7px;left:9px;font-weight:800;font-size:19px;line-height:1;text-align:center}
+  .card .corner small{display:block;font-size:16px;margin-top:1px}
+  .card .corner.br{top:auto;left:auto;bottom:7px;right:9px;transform:rotate(180deg)}
+  .card .pip{position:absolute;inset:0;display:grid;place-items:center;font-size:58px;opacity:.92}
+  .card .face{position:absolute;inset:22px 16px;border:2px solid currentColor;border-radius:9px;opacity:.28}
+  .card .cost{position:absolute;top:-11px;right:-9px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+    background:radial-gradient(circle at 35% 30%,#ffe9b0,#c99b4a 75%);color:#3a2a08;font-weight:800;font-size:15px;
+    border:2px solid #fff3d6;box-shadow:0 4px 10px #00000066;z-index:2}
+  .card .fx{position:absolute;left:8px;right:8px;bottom:26px;text-align:center;font-size:10.5px;font-weight:700;letter-spacing:.2px;opacity:.85}
+  .card.playable:hover{transform:translateY(-14px)}
+  .card.selected{transform:translateY(-24px);box-shadow:0 18px 30px #00000077,0 0 0 3px var(--gold),0 0 24px #e8c47688}
+  .card.dim{filter:grayscale(.55) brightness(.72)}
+  .card:disabled{cursor:default}
+  .card.mini{width:88px;height:120px;margin:0;cursor:default}
+  .card.mini .fx{display:none}
+  .card.mini .pip{font-size:46px}
+  .card.back{background:repeating-linear-gradient(45deg,#3a2a72 0 10px,#2c1e5e 10px 20px);color:#e8c476;
+    display:grid;place-items:center;font-size:40px;box-shadow:inset 0 0 0 3px #e8c47666,0 10px 22px #00000066}
+  .aihand{display:flex;gap:6px;align-items:center}
+  .aihand .mini-back{width:34px;height:48px;border-radius:6px;background:repeating-linear-gradient(45deg,#4a2340 0 6px,#381830 6px 12px);
+    border:1px solid #e8c47655;display:grid;place-items:center;color:#e8c476;font-size:15px}
+  @keyframes flyIn{0%{transform:translateY(70px) rotateY(90deg) scale(.7);opacity:0}
+    55%{transform:translateY(-8px) rotateY(0) scale(1.06);opacity:1}
+    100%{transform:translateY(0) rotateY(0) scale(1);opacity:1}}
+  @keyframes flyInAi{0%{transform:translateY(-70px) rotateY(90deg) scale(.7);opacity:0}
+    55%{transform:translateY(8px) rotateY(0) scale(1.06);opacity:1}
+    100%{transform:translateY(0) rotateY(0) scale(1);opacity:1}}
+  .fly{animation:flyIn .5s ease both}
+  .noanim .fly,.noanim .fly-ai{animation:none}
+  .fly-ai{animation:flyInAi .5s ease both}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}45%{transform:translateX(6px)}70%{transform:translateX(-4px)}}
+  .shake{animation:shake .42s ease}
+  .floatnum{position:absolute;font-family:Georgia,serif;font-weight:800;font-size:30px;pointer-events:none;z-index:30;
+    text-shadow:0 2px 8px #000;animation:floatUp 1.15s ease-out both}
+  @keyframes floatUp{0%{transform:translateY(6px) scale(.8);opacity:0}18%{opacity:1;transform:translateY(-6px) scale(1.12)}
+    100%{transform:translateY(-58px) scale(1);opacity:0}}
+  .overlay{position:fixed;inset:0;background:#0b0820cc;backdrop-filter:blur(5px);display:grid;place-items:center;z-index:50;padding:16px}
+  .overlay[hidden]{display:none}
+  .sheet{max-width:620px;width:100%;text-align:center;background:linear-gradient(180deg,#2a1f57,#1a1338);
+    border:1px solid #e8c47655;border-radius:22px;padding:30px 34px;box-shadow:0 30px 80px #000000aa}
+  .sheet .suits{font-size:30px;letter-spacing:14px;color:var(--gold)}
+  .sheet .suits .r{color:var(--red)}
+  .sheet h2{font-family:Georgia,serif;font-size:42px;margin:8px 0 2px;
+    background:linear-gradient(180deg,#fff3d6,#e8c476 60%,#b98a3e);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sheet .tagline{color:var(--muted);letter-spacing:3px;text-transform:uppercase;font-size:13px;margin-bottom:16px}
+  .howto{text-align:left;font-size:14.5px;line-height:1.65;color:#e9defc;background:#00000030;border:1px solid #ffffff1a;
+    border-radius:14px;padding:14px 18px;margin:0 auto 18px}
+  .howto b{color:#ffd76e}
+  .howto .r{color:#ff8b99}.howto .k{color:#cfc8ee}
+  .diffrow{display:flex;gap:10px;justify-content:center;margin-bottom:18px;flex-wrap:wrap}
+  .diffbtn{background:#ffffff10;border:1px solid #ffffff30;color:var(--ink);border-radius:12px;padding:10px 20px;font-size:15px;font-weight:600}
+  .diffbtn.sel{border-color:var(--gold);background:#e8c47626;color:#ffe9b0;box-shadow:0 0 16px #e8c47644}
+  .finalscore{font-family:Georgia,serif;font-size:54px;color:#ffe9b0;margin:6px 0}
+  .endstats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:12px 0 20px}
+  footer{color:#8d81b3;font-size:12px;text-align:center;margin-top:10px}
+  @media (max-width:760px){
+    .arena{grid-template-columns:1fr}
+    .logpanel{min-height:0} #log{max-height:110px}
+    .brand h1{font-size:20px}.brand .sub{display:none}
+    .card{width:86px;height:126px;margin:0 -7px}
+    .card .pip{font-size:42px}.card .fx{display:none}
+    .card.mini{width:82px;height:118px;margin:0}
+    .slot{width:82px;height:118px}
+    .hand{justify-content:flex-start;padding-top:30px;min-height:168px}
+    .sheet{padding:22px 18px}.sheet h2{font-size:32px}
+    .avatar{width:44px;height:44px;font-size:22px}
+    .slots{gap:12px}
+    header.top{flex-wrap:wrap}
+    .topbtns{flex-wrap:wrap}
+    .chip{font-size:11px;padding:4px 8px}
+    .iconbtn{font-size:11px;padding:4px 10px}
+    .aihand{display:none}
+    .combo{font-size:12.5px;padding:0 8px}
+    .fname .who{font-size:16px}
+    .preview{min-width:0}
+    .bigbtn,.ghostbtn{padding:10px 14px;font-size:14px}
+    header.top{flex-direction:column;align-items:flex-start;gap:6px}
+    .topbtns{max-width:100%}
+    .arena>*{min-width:0}
+    .combo,.turnbanner{max-width:100%}
+    .fname .tag{letter-spacing:1px}
+    .stat{font-size:12px;padding:3px 8px}
+  }
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><h1>Arcane Hand</h1><span class="sub">Duel of Suits</span></div>
+    <div class="topbtns">
+      <span class="chip">Round <b id="roundChip">–</b></span>
+      <span class="chip">Deck <b id="deckChip">52</b></span>
+      <span class="chip">Score <b id="scoreChip">0</b></span>
+      <button class="iconbtn" id="muteBtn" type="button">🔊 Sound on</button>
+    </div>
+  </header>
+
+  <section class="panel fighter" id="aiPanel">
+    <div class="avatar ai">🧙</div>
+    <div class="fmeta">
+      <div class="fname"><span class="who">Morvain, the Suitbreaker</span><span class="tag" id="aiTag">Rival mage</span></div>
+      <div class="hpbar"><div class="hpfill" id="aiHpFill"></div><div class="shieldfill" id="aiShieldFill"></div>
+        <div class="hptext" id="aiHpText">30 / 30</div></div>
+      <div class="stats">
+        <span class="stat">🛡 Shield <b id="aiShield">0</b></span>
+        <span class="stat">Energy <span class="gems" id="aiGems"></span></span>
+        <span class="stat">Hand <b id="aiHandCount">5</b></span>
+      </div>
+    </div>
+    <div class="aihand" id="aiHand"></div>
+  </section>
+
+  <div class="arena">
+    <section class="panel table" id="table">
+      <div class="turnbanner" id="turnBanner">The duel awaits…</div>
+      <div class="slots">
+        <div class="slotwrap"><div class="slot" id="aiSlot">♠</div><div class="slotlabel">Morvain played</div></div>
+        <div class="vs">✦</div>
+        <div class="slotwrap"><div class="slot" id="playerSlot">♥</div><div class="slotlabel">You played</div></div>
+      </div>
+      <div class="combo" id="comboLine"></div>
+    </section>
+    <section class="panel logpanel">
+      <h3>⚔ Battle Log</h3>
+      <div id="log"></div>
+    </section>
+  </div>
+
+  <section class="panel fighter" id="playerPanel">
+    <div class="avatar">🃏</div>
+    <div class="fmeta">
+      <div class="fname"><span class="who">You</span><span class="tag">Arcane duelist</span></div>
+      <div class="hpbar"><div class="hpfill" id="playerHpFill"></div><div class="shieldfill" id="playerShieldFill"></div>
+        <div class="hptext" id="playerHpText">30 / 30</div></div>
+      <div class="stats">
+        <span class="stat">🛡 Shield <b id="playerShield">0</b></span>
+        <span class="stat">Energy <span class="gems" id="playerGems"></span> <b id="playerEnergyText"></b></span>
+        <span class="stat">Combo <b id="comboStat">—</b></span>
+      </div>
+    </div>
+  </section>
+
+  <div class="controls">
+    <div class="preview" id="preview">Pick a card from your hand to see what it does.</div>
+    <button class="bigbtn" id="playBtn" type="button" disabled>▶ Play Card</button>
+    <button class="ghostbtn" id="endBtn" type="button" disabled>End Turn</button>
+  </div>
+
+  <div class="handzone"><div class="hand" id="hand"></div></div>
+  <footer>Spades strike · Hearts mend · Clubs guard · Diamonds draw — chain the same suit to build your combo.</footer>
+</div>
+
+<div class="overlay" id="startOverlay">
+  <div class="sheet">
+    <div class="suits">♠ <span class="r">♥</span> ♣ <span class="r">♦</span></div>
+    <h2>Arcane Hand</h2>
+    <div class="tagline">Duel of Suits</div>
+    <div class="howto">
+      Out-duel <b>Morvain</b> with a standard 52-card deck. Both mages start at <b>30 HP</b> with a hand of 5.
+      Each round your <b>energy</b> grows — spend it to play cards, then end your turn.<br>
+      <span class="k">♠ Spades</span> deal heavy damage · <span class="r">♥ Hearts</span> heal you and sting ·
+      <span class="k">♣ Clubs</span> raise a shield and strike · <span class="r">♦ Diamonds</span> draw cards and score.<br>
+      <b>J</b> tears a card from the foe's hand · <b>Q</b> heals &amp; draws · <b>K</b> guards · <b>A</b> crits for double.
+      Play the <b>same suit back-to-back</b> to grow a combo multiplier. First mage to fall loses.
+    </div>
+    <div class="diffrow" id="diffRow">
+      <button class="diffbtn" type="button" data-diff="easy">🌱 Easy</button>
+      <button class="diffbtn sel" type="button" data-diff="normal">⚔ Normal</button>
+      <button class="diffbtn" type="button" data-diff="hard">🔥 Hard</button>
+    </div>
+    <button class="bigbtn" id="startBtn" type="button" style="font-size:19px;padding:14px 38px">✦ Begin the Duel</button>
+  </div>
+</div>
+
+<div class="overlay" id="endOverlay" hidden>
+  <div class="sheet">
+    <div class="suits" id="endSuits">♠ <span class="r">♥</span> ♣ <span class="r">♦</span></div>
+    <h2 id="endTitle">Victory!</h2>
+    <div class="tagline" id="endTagline">Morvain's hand falls silent</div>
+    <div style="color:var(--muted);letter-spacing:2px;font-size:12px">FINAL SCORE</div>
+    <div class="finalscore" id="endScore">0</div>
+    <div class="endstats" id="endStats"></div>
+    <button class="bigbtn" id="againBtn" type="button" style="font-size:18px;padding:13px 34px">↻ Duel Again</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ============ Arcane Hand — Duel of Suits ============ */
+const SUITS = {
+  spades:   { glyph:"♠", name:"Spades",   red:false },
+  hearts:   { glyph:"♥", name:"Hearts",   red:true  },
+  clubs:    { glyph:"♣", name:"Clubs",    red:false },
+  diamonds: { glyph:"♦", name:"Diamonds", red:true  },
+};
+const RANK_LABEL = {11:"J",12:"Q",13:"K",14:"A"};
+const label = r => RANK_LABEL[r] || String(r);
+const cardName = c => label(c.rank) + SUITS[c.suit].glyph;
+const costOf = c => c.rank<=4 ? 1 : c.rank<=7 ? 2 : c.rank<=12 ? 3 : 4;
+
+/* Seeded RNG (mulberry32) so ?seed= makes a duel reproducible */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const params = new URLSearchParams(location.search);
+let rng = mulberry32(parseInt(params.get("seed")||"20261218",10)>>>0);
+const rand = n => Math.floor(rng()*n);
+
+const $ = id => document.getElementById(id);
+const els = {};
+["roundChip","deckChip","scoreChip","muteBtn","aiPanel","playerPanel","aiHpFill","aiShieldFill","aiHpText",
+ "playerHpFill","playerShieldFill","playerHpText","aiShield","playerShield","aiGems","playerGems",
+ "playerEnergyText","aiHandCount","aiHand","aiTag","turnBanner","aiSlot","playerSlot","comboLine","log",
+ "preview","playBtn","endBtn","hand","comboStat","startOverlay","endOverlay","startBtn","againBtn",
+ "endTitle","endTagline","endScore","endStats","diffRow","table"].forEach(id=>els[id]=$(id));
+
+let S = null;           // game state
+let difficulty = "normal";
+let selected = -1;
+let busy = false;
+let muted = false;
+
+/* ---------- sound (WebAudio, no assets) ---------- */
+let actx = null;
+function tone(freq, dur, type, vol, slideTo, delay){
+  if(muted) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==="suspended") actx.resume();
+    const t = actx.currentTime + (delay||0);
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type||"sine"; o.frequency.setValueAtTime(freq,t);
+    if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+    g.gain.setValueAtTime(vol||.12,t);
+    g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t+dur+.02);
+  }catch(e){}
+}
+const sfx = {
+  click:()=>tone(660,.07,"triangle",.06),
+  select:()=>tone(880,.08,"triangle",.07,1320),
+  attack:()=>{tone(220,.22,"sawtooth",.10,55);tone(1200,.08,"square",.04,300);},
+  heal:()=>{[523,659,784].forEach((f,i)=>tone(f,.22,"sine",.09,null,i*.09));},
+  shield:()=>tone(340,.25,"triangle",.10,520),
+  draw:()=>tone(980,.09,"triangle",.05,1400),
+  hurt:()=>tone(160,.25,"sawtooth",.10,70),
+  win:()=>{[523,659,784,1047,1319].forEach((f,i)=>tone(f,.4,"triangle",.11,null,i*.14));},
+  lose:()=>{[392,330,262,196].forEach((f,i)=>tone(f,.45,"triangle",.11,null,i*.18));},
+};
+
+/* ---------- card effects ---------- */
+function baseEffect(c){
+  const r = c.rank;
+  switch(c.suit){
+    case "spades":   return {dmg:Math.ceil(r/2)+1, heal:0, shield:0, draw:0, score:0};
+    case "hearts":   return {dmg:Math.ceil(r/4),   heal:Math.ceil(r/2), shield:0, draw:0, score:0};
+    case "clubs":    return {dmg:Math.ceil(r/3),   heal:0, shield:Math.ceil(r/2)+1, draw:0, score:0};
+    case "diamonds": return {dmg:Math.ceil(r/3),   heal:0, shield:0, draw:1, score:r*6};
+  }
+}
+function effectText(c){
+  const e = baseEffect(c), parts = [];
+  if(e.dmg) parts.push("⚔ "+e.dmg+" damage");
+  if(e.heal) parts.push("💚 heal "+e.heal);
+  if(e.shield) parts.push("🛡 +"+e.shield+" shield");
+  if(e.draw) parts.push("✦ draw "+e.draw);
+  if(e.score) parts.push("✦ +"+e.score+" score");
+  if(c.rank===11) parts.push("🗡 foe discards a card, +1 energy");
+  if(c.rank===12) parts.push("👑 heal 3, draw 1");
+  if(c.rank===13) parts.push("👑 +4 shield");
+  if(c.rank===14) parts.push("★ CRITICAL — damage doubled");
+  return parts.join(" · ");
+}
+const fxShort = c => ({spades:"⚔ Strike",hearts:"💚 Mend",clubs:"🛡 Guard",diamonds:"✦ Fortune"})[c.suit]
+  + (c.rank===14?" ★":c.rank>=11?" 👑":"");
+
+/* ---------- state setup ---------- */
+function buildDeck(){
+  const d=[];
+  for(const s of Object.keys(SUITS)) for(let r=2;r<=14;r++) d.push({rank:r,suit:s});
+  for(let i=d.length-1;i>0;i--){const j=rand(i+1);[d[i],d[j]]=[d[j],d[i]];}
+  return d;
+}
+function newFighter(hp){return {hp,maxHp:hp,shield:0,energy:0,hand:[],lastSuit:null,combo:0};}
+function maxEnergy(round,who){
+  let e = Math.min(4+round-1,9);
+  if(who==="ai"){ if(difficulty==="easy") e-=1; if(difficulty==="hard") e+=1; }
+  return Math.max(2,e);
+}
+function drawCards(who,n){
+  const f=S[who]; let drawn=0;
+  for(let i=0;i<n && f.hand.length<8;i++){
+    if(S.deck.length===0){
+      if(S.discard.length===0) break;
+      S.deck=S.discard; S.discard=[];
+      for(let k=S.deck.length-1;k>0;k--){const j=rand(k+1);[S.deck[k],S.deck[j]]=[S.deck[j],S.deck[k]];}
+      log("The discard pile is reshuffled into the deck.","sys");
+    }
+    f.hand.push(S.deck.pop()); drawn++;
+  }
+  return drawn;
+}
+function startGame(diff){
+  difficulty = diff||difficulty;
+  const aiHp = difficulty==="easy"?24:difficulty==="hard"?36:30;
+  S = { deck:buildDeck(), discard:[], round:1, turn:"player", over:false,
+        player:newFighter(30), ai:newFighter(aiHp), score:0,
+        stats:{dealt:0,taken:0,played:0,maxCombo:0},
+        lastPlayed:{player:null,ai:null} };
+  drawCards("player",5); drawCards("ai",5);
+  S.player.energy = maxEnergy(1,"player");
+  S.ai.energy = maxEnergy(1,"ai");
+  selected=-1; busy=false;
+  els.log.innerHTML="";
+  els.aiTag.textContent = "Rival mage · "+difficulty;
+  log("⚔ The duel begins! Morvain shuffles the arcane deck.","sys");
+  log("Your turn — play cards with your energy, then end your turn.","sys");
+  els.startOverlay.hidden = true;
+  els.endOverlay.hidden = true;
+  render();
+}
+
+/* ---------- logging / floating numbers ---------- */
+function log(msg,cls){
+  const d=document.createElement("div");
+  if(cls) d.className=cls;
+  d.textContent=msg;
+  els.log.appendChild(d);
+  while(els.log.children.length>60) els.log.removeChild(els.log.firstChild);
+  els.log.scrollTop = els.log.scrollHeight;
+}
+function floatNum(panelEl,text,color){
+  const n=document.createElement("div");
+  n.className="floatnum"; n.textContent=text; n.style.color=color;
+  n.style.left=(38+rand(24))+"%"; n.style.top="6px";
+  panelEl.style.position="relative";
+  panelEl.appendChild(n);
+  setTimeout(()=>n.remove(),1200);
+}
+
+/* ---------- playing a card (shared by player & AI) ---------- */
+function playCard(who,idx){
+  const me=S[who], foe=S[who==="player"?"ai":"player"];
+  const foeWho = who==="player"?"ai":"player";
+  const c = me.hand[idx];
+  if(!c || costOf(c)>me.energy) return false;
+  me.hand.splice(idx,1);
+  me.energy -= costOf(c);
+  S.discard.push(c);
+  S.lastPlayed[who]=c;
+
+  if(me.lastSuit===c.suit) me.combo++; else {me.lastSuit=c.suit; me.combo=1;}
+  if(who==="player") S.stats.maxCombo=Math.max(S.stats.maxCombo,me.combo);
+  const mult = Math.min(1+0.25*(me.combo-1),2);
+
+  const e = baseEffect(c);
+  let dmg = Math.round(e.dmg*mult);
+  if(c.rank===14) dmg*=2;
+  const heal=e.heal, shield=e.shield;
+  let drawN=e.draw, bonusScore=e.score;
+  if(c.rank===12){ drawN+=1; }
+  const healTotal = heal + (c.rank===12?3:0);
+  const shieldTotal = shield + (c.rank===13?4:0);
+
+  const notes=[];
+  if(dmg>0){
+    const absorbed=Math.min(foe.shield,dmg);
+    foe.shield-=absorbed;
+    const through=dmg-absorbed;
+    foe.hp=Math.max(0,foe.hp-through);
+    notes.push("⚔ "+dmg+" damage"+(absorbed?" ("+absorbed+" blocked)":""));
+    if(who==="player"){S.stats.dealt+=through; S.score+=Math.round(dmg*10*mult);}
+    else S.stats.taken+=through;
+    floatNum(foeWho==="player"?els.playerPanel:els.aiPanel,"-"+dmg,"#ff8b99");
+    (foeWho==="player"?els.playerPanel:els.aiPanel).classList.remove("shake");
+    void (foeWho==="player"?els.playerPanel:els.aiPanel).offsetWidth;
+    (foeWho==="player"?els.playerPanel:els.aiPanel).classList.add("shake");
+  }
+  if(healTotal>0){
+    const real=Math.min(healTotal,me.maxHp-me.hp);
+    me.hp+=real;
+    if(real>0){notes.push("💚 healed "+real);
+      floatNum(who==="player"?els.playerPanel:els.aiPanel,"+"+real,"#57d99a");
+      if(who==="player") S.score+=real*5;}
+  }
+  if(shieldTotal>0){
+    me.shield=Math.min(14,me.shield+shieldTotal);
+    notes.push("🛡 +"+shieldTotal+" shield");
+    floatNum(who==="player"?els.playerPanel:els.aiPanel,"🛡+"+shieldTotal,"#6ec3ff");
+    if(who==="player") S.score+=shieldTotal*5;
+  }
+  if(c.rank===11){
+    me.energy=Math.min(10,me.energy+1);
+    if(foe.hand.length){const lost=foe.hand.splice(rand(foe.hand.length),1)[0];
+      S.discard.push(lost); notes.push("🗡 tore "+cardName(lost)+" from the foe's hand");}
+    notes.push("+1 energy");
+  }
+  if(drawN>0){const got=drawCards(who,drawN); if(got) notes.push("✦ drew "+got);}
+  if(bonusScore>0 && who==="player") S.score+=Math.round(bonusScore*mult);
+  if(who==="player") S.stats.played++;
+
+  const whoName = who==="player"?"You play":"Morvain plays";
+  log(whoName+" "+cardName(c)+(me.combo>1?" (combo ×"+me.combo+"!)":"")+" — "+notes.join(", ")+".",
+      who==="player"?"good":"bad");
+  if(c.suit==="hearts"||c.rank===12) sfx.heal();
+  else if(c.suit==="clubs"||c.rank===13) sfx.shield();
+  else if(c.suit==="diamonds") sfx.draw();
+  else sfx.attack();
+  if(foe.hp<=0) endGame(who==="player");
+  return true;
+}
+
+function endGame(playerWon){
+  if(S.over) return;
+  S.over=true; S.turn="over";
+  if(playerWon) S.score += S.player.hp*20 + Math.max(0,12-S.round)*50;
+  log(playerWon?"🏆 Morvain falls! The suits sing your name.":"💀 Your hand goes dark… Morvain wins this duel.","sys");
+  render();
+  setTimeout(()=>{
+    els.endTitle.textContent = playerWon?"🏆 Victory!":"💀 Defeat";
+    els.endTagline.textContent = playerWon?"Morvain's hand falls silent":"The Suitbreaker prevails — this time";
+    els.endScore.textContent = S.score.toLocaleString();
+    els.endStats.innerHTML =
+      '<span class="stat">Rounds <b>'+S.round+'</b></span>'+
+      '<span class="stat">Damage dealt <b>'+S.stats.dealt+'</b></span>'+
+      '<span class="stat">Cards played <b>'+S.stats.played+'</b></span>'+
+      '<span class="stat">Best combo <b>×'+Math.max(1,S.stats.maxCombo)+'</b></span>'+
+      '<span class="stat">HP left <b>'+S.player.hp+'</b></span>';
+    els.endOverlay.hidden=false;
+    playerWon?sfx.win():sfx.lose();
+  },900);
+}
+
+/* ---------- AI ---------- */
+function aiPick(){
+  const ai=S.ai, pl=S.player;
+  const affordable = ai.hand.map((c,i)=>i).filter(i=>costOf(ai.hand[i])<=ai.energy);
+  if(!affordable.length) return -1;
+  if(difficulty==="easy" && rng()<0.45) return affordable[rand(affordable.length)];
+  let best=-1,bestScore=-1e9;
+  for(const i of affordable){
+    const c=ai.hand[i], e=baseEffect(c);
+    let v = e.dmg*3 + e.shield*(ai.shield<5?2.2:0.7) + e.draw*4 + costOf(c);
+    v += Math.min(e.heal, ai.maxHp-ai.hp) * (ai.hp<12?4.5:1.6);
+    if(c.rank===14) v+=10;
+    if(c.rank===11 && pl.hand.length>=3) v+=7;
+    if(c.rank===12) v+= ai.hp<16?8:4;
+    if(c.rank===13) v+= ai.shield<4?6:2;
+    if(ai.lastSuit===c.suit) v+=3+ai.combo*2;
+    if(pl.hp<=e.dmg) v+=100;
+    v += rng()*(difficulty==="hard"?1.5:5);
+    if(v>bestScore){bestScore=v;best=i;}
+  }
+  return best;
+}
+function aiTurn(){
+  if(S.over) return;
+  S.turn="ai"; busy=true; selected=-1;
+  S.ai.energy=maxEnergy(S.round,"ai");
+  drawCards("ai",Math.max(0,5-S.ai.hand.length));
+  log("— Morvain's turn —","sys");
+  render();
+  const step=()=>{
+    if(S.over){busy=false;render();return;}
+    const idx=aiPick();
+    if(idx<0 || (difficulty==="easy" && S.ai.hand.length>2 && rng()<0.15)){
+      setTimeout(()=>{
+        S.round++;
+        S.player.energy=maxEnergy(S.round,"player");
+        drawCards("player",Math.max(0,5-S.player.hand.length));
+        S.turn="player"; busy=false; selected=-1;
+        log("— Round "+S.round+" · your turn (energy "+S.player.energy+") —","sys");
+        render();
+      },650);
+      return;
+    }
+    playCard("ai",idx);
+    render();
+    setTimeout(step,820);
+  };
+  setTimeout(step,750);
+}
+
+/* ---------- rendering ---------- */
+function cardEl(c,opts){
+  opts=opts||{};
+  const b=document.createElement(opts.button?"button":"div");
+  b.className="card"+(SUITS[c.suit].red?" red":"")+(opts.mini?" mini":"")
+    +(opts.selected?" selected":"")+(opts.dim?" dim":"")+(opts.playable?" playable":"")
+    +(opts.fly?" "+opts.fly:"");
+  if(opts.button) b.type="button";
+  b.innerHTML =
+    '<span class="cost" title="Energy cost">'+costOf(c)+'</span>'+
+    '<span class="corner">'+label(c.rank)+'<small>'+SUITS[c.suit].glyph+'</small></span>'+
+    '<span class="face"></span><span class="pip">'+SUITS[c.suit].glyph+'</span>'+
+    '<span class="fx">'+fxShort(c)+'</span>'+
+    '<span class="corner br">'+label(c.rank)+'<small>'+SUITS[c.suit].glyph+'</small></span>';
+  b.title = cardName(c)+" — "+effectText(c)+" (cost "+costOf(c)+")";
+  return b;
+}
+function gemsHTML(energy,max){
+  let h="";
+  for(let i=0;i<max;i++) h+='<span class="'+(i<energy?"":"off")+'">◆</span>';
+  return h;
+}
+function render(){
+  if(!S) return;
+  const p=S.player,a=S.ai;
+  els.roundChip.textContent=S.round;
+  els.deckChip.textContent=S.deck.length;
+  els.scoreChip.textContent=S.score.toLocaleString();
+  const setBar=(fill,sh,text,f)=>{
+    fill.style.width=(100*f.hp/f.maxHp)+"%";
+    fill.classList.toggle("low",f.hp<=f.maxHp*0.3);
+    sh.style.width=(100*Math.min(f.shield,f.maxHp)/f.maxHp)+"%";
+    text.textContent=f.hp+" / "+f.maxHp+(f.shield?"  ·  🛡 "+f.shield:"");
+  };
+  setBar(els.aiHpFill,els.aiShieldFill,els.aiHpText,a);
+  setBar(els.playerHpFill,els.playerShieldFill,els.playerHpText,p);
+  els.aiShield.textContent=a.shield;
+  els.playerShield.textContent=p.shield;
+  els.aiGems.innerHTML=gemsHTML(a.energy,maxEnergy(S.round,"ai"));
+  els.playerGems.innerHTML=gemsHTML(p.energy,maxEnergy(S.round,"player"));
+  els.playerEnergyText.textContent=p.energy+"/"+maxEnergy(S.round,"player");
+  els.aiHandCount.textContent=a.hand.length;
+  els.aiHand.innerHTML=a.hand.map(()=>'<span class="mini-back">✦</span>').join("");
+  els.comboStat.textContent = p.combo>1 ? "×"+p.combo+" "+SUITS[p.lastSuit].glyph : (p.lastSuit?SUITS[p.lastSuit].glyph+" ×1":"—");
+
+  els.turnBanner.textContent = S.over ? "The duel is decided"
+    : S.turn==="player" ? "✦ Your turn — round "+S.round
+    : "Morvain is weaving his hand…";
+  els.comboLine.innerHTML = p.combo>1
+    ? "🔥 Combo <b>×"+p.combo+" "+SUITS[p.lastSuit].name+"</b> — damage &amp; score ×"+Math.min(1+0.25*(p.combo-1),2).toFixed(2)+". Keep the suit alive!"
+    : "Chain the same suit back-to-back to build a combo multiplier.";
+
+  /* rebuild slots fresh each render to keep ids stable */
+  const rebuild=(id,card,flyClass,glyph)=>{
+    const old=$(id);
+    if(card){const el=cardEl(card,{mini:true,fly:flyClass}); el.id=id; old.replaceWith(el);}
+    else{const d=document.createElement("div"); d.className="slot"; d.id=id; d.textContent=glyph; old.replaceWith(d);}
+  };
+  rebuild("aiSlot",S.lastPlayed.ai,"fly-ai","♠");
+  rebuild("playerSlot",S.lastPlayed.player,"fly","♥");
+  els.aiSlot=$("aiSlot"); els.playerSlot=$("playerSlot");
+
+  /* player hand */
+  els.hand.innerHTML="";
+  const myTurn = S.turn==="player" && !busy && !S.over;
+  p.hand.forEach((c,i)=>{
+    const afford = costOf(c)<=p.energy;
+    const el=cardEl(c,{button:true,selected:i===selected,dim:myTurn&&!afford,playable:myTurn&&afford});
+    el.disabled=!myTurn;
+    el.setAttribute("aria-label",cardName(c)+", "+effectText(c)+", cost "+costOf(c));
+    el.addEventListener("click",()=>{
+      if(!myTurn) return;
+      if(selected===i){ doPlaySelected(); return; }
+      selected=i; sfx.select(); render();
+    });
+    els.hand.appendChild(el);
+  });
+  if(p.hand.length===0)
+    els.hand.innerHTML='<div style="color:var(--muted);padding:40px 0">Your hand is empty — end your turn to draw.</div>';
+
+  /* controls + preview */
+  const sel = selected>=0 ? p.hand[selected] : null;
+  const anyAffordable = p.hand.some(c=>costOf(c)<=p.energy);
+  els.playBtn.disabled = !(myTurn && sel && costOf(sel)<=p.energy);
+  els.endBtn.disabled = !myTurn;
+  els.endBtn.textContent = myTurn && !anyAffordable ? "End Turn (+draw 1)" : "End Turn";
+  if(S.over) els.preview.innerHTML="The duel is over. Final score <b>"+S.score.toLocaleString()+"</b>.";
+  else if(!myTurn) els.preview.textContent="Morvain is playing… watch his cards.";
+  else if(sel) els.preview.innerHTML="<b>"+cardName(sel)+"</b> · cost "+costOf(sel)+" ◆ — "+effectText(sel)
+      +(costOf(sel)>p.energy?' <span style="color:var(--bad)">(not enough energy)</span>':" · click again or press Play Card");
+  else if(!anyAffordable && p.hand.length) els.preview.innerHTML="No card is affordable with <b>"+p.energy+" ◆</b> — end your turn to draw 1 and refill energy.";
+  else els.preview.textContent="Pick a card from your hand to see what it does. Energy left: "+p.energy+" ◆";
+}
+
+function doPlaySelected(){
+  if(busy||!S||S.turn!=="player"||S.over||selected<0) return;
+  const idx=selected; selected=-1;
+  if(playCard("player",idx)) render();
+  else {selected=idx; render();}
+}
+
+/* ---------- wiring ---------- */
+els.playBtn.addEventListener("click",()=>{sfx.click();doPlaySelected();});
+els.endBtn.addEventListener("click",()=>{
+  if(busy||!S||S.turn!=="player"||S.over) return;
+  sfx.click();
+  const anyAffordable=S.player.hand.some(c=>costOf(c)<=S.player.energy);
+  if(!anyAffordable){drawCards("player",1);log("You catch your breath and draw a card.","sys");}
+  log("You end your turn.","sys");
+  selected=-1;
+  render();
+  setTimeout(aiTurn,450);
+});
+els.diffRow.addEventListener("click",e=>{
+  const b=e.target.closest(".diffbtn"); if(!b) return;
+  difficulty=b.dataset.diff;
+  els.diffRow.querySelectorAll(".diffbtn").forEach(x=>x.classList.toggle("sel",x===b));
+  sfx.click();
+});
+els.startBtn.addEventListener("click",()=>{sfx.click();startGame(difficulty);});
+els.againBtn.addEventListener("click",()=>{sfx.click();rng=mulberry32((Date.now()%2147483647)>>>0);startGame(difficulty);});
+els.muteBtn.addEventListener("click",()=>{
+  muted=!muted;
+  els.muteBtn.textContent=muted?"🔇 Sound off":"🔊 Sound on";
+  if(!muted) sfx.click();
+});
+document.addEventListener("keydown",e=>{
+  if(!S||S.over) return;
+  if(e.key==="Enter"&&selected>=0) doPlaySelected();
+  if(e.key>="1"&&e.key<="8"){const i=+e.key-1; if(S.player.hand[i]){selected=i;render();}}
+});
+
+/* ---------- deterministic scenes for screenshots (real engine state) ---------- */
+function sceneBattle(){
+  rng=mulberry32((parseInt(params.get("seed")||"20261218",10))>>>0);
+  startGame("normal");
+  /* fast-forward the real state into a mid-duel moment */
+  S.round=4;
+  S.player.hp=21; S.player.shield=4; S.player.energy=5;
+  S.ai.hp=17; S.ai.shield=3; S.ai.energy=4;
+  S.score=1240;
+  S.player.lastSuit="spades"; S.player.combo=2;
+  S.stats={dealt:16,taken:9,played:7,maxCombo:3};
+  for(let i=0;i<14;i++) S.discard.push(S.deck.pop());
+  const nineSpades={rank:9,suit:"spades"}, queenHearts={rank:12,suit:"hearts"};
+  S.lastPlayed.player=nineSpades; S.lastPlayed.ai=queenHearts;
+  els.log.innerHTML="";
+  log("⚔ The duel begins! Morvain shuffles the arcane deck.","sys");
+  log("You play 7♣ — ⚔ 3 damage, 🛡 +5 shield.","good");
+  log("Morvain plays 10♠ — ⚔ 6 damage (5 blocked).","bad");
+  log("You play 5♠ — ⚔ 4 damage.","good");
+  log("Morvain plays Q♥ — ⚔ 3 damage, 💚 healed 3, ✦ drew 1.","bad");
+  log("You play 9♠ (combo ×2!) — ⚔ 8 damage (3 blocked).","good");
+  log("— Round 4 · your turn (energy 5) —","sys");
+  selected=S.player.hand.findIndex(c=>costOf(c)<=S.player.energy);
+  render();
+}
+function sceneVictory(){
+  rng=mulberry32((parseInt(params.get("seed")||"20261218",10))>>>0);
+  startGame("normal");
+  S.round=6;
+  S.player.hp=14; S.player.shield=2; S.player.energy=3;
+  S.ai.hp=0; S.ai.shield=0;
+  S.score=2980;
+  S.player.lastSuit="spades"; S.player.combo=3;
+  S.stats={dealt:34,taken:16,played:13,maxCombo:4};
+  for(let i=0;i<22;i++) S.discard.push(S.deck.pop());
+  S.lastPlayed.player={rank:14,suit:"spades"};
+  S.lastPlayed.ai={rank:8,suit:"clubs"};
+  els.log.innerHTML="";
+  log("You play K♠ (combo ×2!) — ⚔ 9 damage, 🛡 +4 shield.","good");
+  log("Morvain plays 8♣ — ⚔ 3 damage (3 blocked), 🛡 +5 shield.","bad");
+  log("You play A♠ (combo ×3!) — ⚔ 16 damage (5 blocked).","good");
+  render();
+  endGame(true);
+}
+
+/* boot: default = start screen over a fresh table */
+rng=mulberry32((parseInt(params.get("seed")||"20261218",10))>>>0);
+startGame("normal");
+els.startOverlay.hidden=false;
+const scene=params.get("scene");
+if(scene) document.body.classList.add("noanim");
+if(scene==="battle") sceneBattle();
+else if(scene==="victory") sceneVictory();
+</script>
+</body>
+</html>
